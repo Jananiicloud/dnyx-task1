@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#e07fca;
+    display:flex;
+    justify-content:center;
+    margin-top:50px;
+}
+
+.container{
+    background:rgb(162, 33, 141);
+    padding:20px;
+    width:400px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+h1{
+    text-align:center;
+}
+
+.input-box{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+}
+
+button{
+    padding:10px;
+    cursor:pointer;
+}
+
+.filters{
+    margin-top:15px;
+    text-align:center;
+}
+
+.filters button{
+    margin:5px;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+}
+
+li{
+    background:#661366;
+    margin-top:10px;
+    padding:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-radius:5px;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:rgb(0, 0, 0);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>To-Do List</h1>
+
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Enter Task">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <div class="filters">
+        <button onclick="displayTasks('all')">All</button>
+        <button onclick="displayTasks('completed')">Completed</button>
+        <button onclick="displayTasks('pending')">Pending</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask(){
+    const input = document.getElementById("taskInput");
+
+    if(input.value.trim() === "") return;
+
+    tasks.push({
+        text: input.value,
+        completed: false
+    });
+
+    input.value = "";
+    saveTasks();
+    displayTasks();
+}
+
+function displayTasks(filter = "all"){
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    let filtered = tasks;
+
+    if(filter === "completed"){
+        filtered = tasks.filter(task => task.completed);
+    }
+
+    if(filter === "pending"){
+        filtered = tasks.filter(task => !task.completed);
+    }
+
+    filtered.forEach(task => {
+
+        const index = tasks.indexOf(task);
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <span class="${task.completed ? 'completed' : ''}">
+                ${task.text}
+            </span>
+
+            <div>
+                <button onclick="toggleTask(${index})">✓</button>
+                <button onclick="editTask(${index})">Edit</button>
+                <button onclick="deleteTask(${index})">Delete</button>
+            </div>
+        `;
+
+        taskList.appendChild(li);
+    });
+}
+
+function toggleTask(index){
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    displayTasks();
+}
+
+function editTask(index){
+    const newTask = prompt("Edit Task", tasks[index].text);
+
+    if(newTask && newTask.trim() !== ""){
+        tasks[index].text = newTask;
+        saveTasks();
+        displayTasks();
+    }
+}
+
+function deleteTask(index){
+    tasks.splice(index,1);
+    saveTasks();
+    displayTasks();
+}
+
+displayTasks();
+</script>
+
+</body>
+</html>
